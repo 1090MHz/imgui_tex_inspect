@@ -1,4 +1,5 @@
 // ImGuiTexInspect, a texture inspector widget for dear imgui
+// Simplified internal header without backend dependencies
 
 #pragma once
 #include "imgui.h"
@@ -31,18 +32,18 @@ static inline void ClearFlag(TSet &set, TFlag flag)
     set = static_cast<TSet>(set & ~flag);
 }
 
-// Proper modulus operator, as opposed to remainder as calculated by %
-template <typename T>
-static inline T Modulus(T a, T b)
-{
-    return a - b * ImFloorSigned(a / b);
-}
-
 // Defined in recent versions of imgui_internal.h.  Included here in case user is on older
 // imgui version.
 static inline float ImFloorSigned(float f)
 {
     return (float)((f >= 0 || (int)f == f) ? (int)f : (int)f - 1);
+}
+
+// Proper modulus operator, as opposed to remainder as calculated by %
+template <typename T>
+static inline T Modulus(T a, T b)
+{
+    return a - b * ImFloorSigned(a / b);
 }
 
 static inline float Round(float f)
@@ -58,23 +59,8 @@ static inline ImVec2 Abs(ImVec2 v)
 //-------------------------------------------------------------------------
 // [SECTION] STRUCTURES
 //-------------------------------------------------------------------------
-struct ShaderOptions
-{
-    float  ColorTransform[16] = {};                    // See CurrentInspector_SetColorMatrix for details
-    float  ColorOffset[4] = {};
 
-    ImVec4 BackgroundColor                = {0,0,0,0}; // Color used for alpha blending
-    float  PremultiplyAlpha               = 0;         // If 1 then color will be multiplied by alpha in shader, before blend stage 
-    float  DisableFinalAlpha              = 0;         // If 1 then fragment shader will always output alpha = 1
-
-    bool   ForceNearestSampling           = false;     // If true fragment shader will always sample from texel centers
-
-    ImVec2 GridWidth                      = {0,0};     // Width in UV coords of grid line
-    ImVec4 GridColor                      = {0,0,0,0};
-
-    void   ResetColorTransform();
-    ShaderOptions();
-};
+struct Context;  // Forward declaration
 
 struct Inspector
 {
@@ -102,41 +88,18 @@ struct Inspector
     Transform2D TexelsToPixels;
     Transform2D PixelsToTexels;
 
-    // Cached pixel data
-    bool HaveCurrentTexelData = false;
-    BufferDesc Buffer;
-
-    /* We don't actually access texel data through this pointer.  We just 
-     * manage its lifetime. The backend might have asked us to allocated a 
-     * buffer, or it might not.  The pointer we actually use to access texel 
-     * data is in the Buffer object above (which depending on what the backend 
-     * did might point to the same memory as this pointer)
-     */
-    ImU8 *DataBuffer = nullptr;  
-    size_t DataBufferSize = 0;
-
     // Configuration
     InspectorFlags Flags = 0;
-
-    // Background mode
-    InspectorAlphaMode AlphaMode = InspectorAlphaMode_ImGui;
-    ImVec4 CustomBackgroundColor = {0, 0, 0, 1};
+    
+    // Custom drawing callback
+    CustomDrawCallback CustomDrawCallback = nullptr;
+    void* CustomDrawUserData = nullptr;
 
     // Scaling limits
     ImVec2 ScaleMin = {0.02f, 0.02f};
     ImVec2 ScaleMax = {500, 500};
 
-    // Grid
-    float MinimumGridSize = 4; // Don't draw the grid if lines would be closer than MinimumGridSize pixels
-
-    // Annotations
-    ImU32 MaxAnnotatedTexels = 0;
-
-    // Color transformation
-    ShaderOptions ActiveShaderOptions;
-    ShaderOptions CachedShaderOptions;
-
-    ~Inspector();
+    ~Inspector() = default;
 };
 
 //-------------------------------------------------------------------------
@@ -151,31 +114,9 @@ void SetScale(Inspector *inspector, ImVec2 scale);
 void SetScale(Inspector *inspector, float scaleY);
 void RoundPanPos(Inspector *inspector);
 
-ImU8 *GetBuffer(Inspector *inspector, size_t bytes);
-
 /* GetTexelsToPixels 
  * Calculate a transform to convert from texel coordinates to screen pixel coordinates
  * */
 Transform2D GetTexelsToPixels(ImVec2 screenTopLeft, ImVec2 screenViewSize, ImVec2 uvTopLeft, ImVec2 uvViewSize, ImVec2 textureSize);
-
-//-------------------------------------------------------------------------
-// [SECTION] IMGUI UTILS
-//-------------------------------------------------------------------------
-/* TextVector
- * Draws a single-column ImGui table with one row for each provided string
- */
-void TextVector(const char *title, const char *const *strings, int n);
-
-/* PushDisabled & PopDisabled
- * Push and Pop and ImGui styles that disable and "grey out" ImGui elements
- * by making them non interactive and transparent*/
-void PushDisabled();
-void PopDisabled();
-
-//-------------------------------------------------------------------------
-// [SECTION] BACKEND FUNCTIONS
-//-------------------------------------------------------------------------
-void BackEnd_SetShader(const ImDrawList *drawList, const ImDrawCmd *cmd, const Inspector *inspector);
-bool BackEnd_GetData(Inspector *inspector, ImTextureID texture, int x, int y, int width, int height, BufferDesc *buffer);
 
 } // namespace ImGuiTexInspect

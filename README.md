@@ -4,25 +4,11 @@ ImGuiTexInspect
 ImGuiTexInspect is a texture inspector library for Dear ImGui.  It's a debug tool that allows you to easily inspect the data in any texture.  It provides the following features:
 - Zoom and Pan
 - Hover to see exact RGBA values
-- Annotation system at high zoom which annotates texel cells with:
-    - Numerical RGBA values
-    - Arrow representation of vector data encoded in color channels (e.g. normal maps)
-    - Custom annotations, which can be added easily
-- Customizable alpha handling
 - Filters to select a combination of red, green, blue & alpha channels
-- Per texel matrix-transformation to allow versatile channel swizzling, blending, etc
 
 Screenshot
 =====
 [![screenshot1](https://andyborrell.github.io/imgui_tex_inspect/Screenshot_1.png)](https://andyborrell.github.io/imgui_tex_inspect/Screenshot_1.png)
-
-Demo
-=====
-
-The ```examples``` directory contains example projects for the supported platforms.  Note that the example projects expect the `imgui` directory to be in the same parent directory as `imgui_tex_inspect`.
-
-[You can also see a WebGL build of the demo project here](https://andyborrell.github.io/imgui_tex_inspect)
-
 
 [![screenshot2](https://andyborrell.github.io/imgui_tex_inspect/Screenshot_2.png)](https://andyborrell.github.io/imgui_tex_inspect/Screenshot_2.png)
 
@@ -38,17 +24,12 @@ ImGuiTexInspect::EndInspectorPanel();
 ImGui::End();
 ```
 
-Adding annotations to a texture is done by inserting a call to `ImGuiTexInspect::DrawAnnotations` between the calls to `ImGuiTexInspect::BeginInspectorPanel` and `ImGuiTexInspect::EndInspectorPanel`.  The following shows how to add text to the inspector showing the RGBA components for each texel.  Of course, this per-texel annotation is only visible when sufficiently zoomed in.
-
 ```cpp
 ImGui::Begin("Example Texture##screenshot2");
 ImGuiTexInspect::BeginInspectorPanel("Inspector", textureHandle, textureSize);
-ImGuiTexInspect::DrawAnnotations(ImGuiTexInspect::ValueText(ImGuiTexInspect::ValueText::Floats));
 ImGuiTexInspect::EndInspectorPanel();
 ImGui::End();
 ```
-
-For more advanced usage take a look at `imgui_tex_inspect_demo.cpp`.
 
 
 Integration
