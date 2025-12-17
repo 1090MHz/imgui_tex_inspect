@@ -248,7 +248,8 @@ bool BeginInspectorPanel(const char *title, ImTextureID texture, ImVec2 textureS
         inspector->ViewTopLeftPixel = ImGui::GetCursorScreenPos();
 
         // Draw the image using standard ImGui
-        ImGui::Image(texture, viewSize, uv0, uv1);
+        // Convert ImTextureID to ImTextureRef for ImGui 1.92+
+        ImGui::Image(ImTextureRef(texture), viewSize, uv0, uv1);
 
         /* Matrices for going back and forth between texel coordinates in the 
          * texture and screen coordinates based on where texture is drawn. 
