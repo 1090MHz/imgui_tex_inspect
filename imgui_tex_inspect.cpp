@@ -247,9 +247,11 @@ bool BeginInspectorPanel(const char *title, ImTextureID texture, ImVec2 textureS
         ImGui::SetCursorPos(ImGui::GetCursorPos() + drawImageOffset);
         inspector->ViewTopLeftPixel = ImGui::GetCursorScreenPos();
 
-        // Draw the image using standard ImGui
+        // Draw the image using standard ImGui with tint support
+        // Use window background so white parts of image blend with theme, and apply tint to visible parts
         // Convert ImTextureID to ImTextureRef for ImGui 1.92+
-        ImGui::Image(ImTextureRef(texture), viewSize, uv0, uv1);
+        ImVec4 bg_col = ImGui::GetStyleColorVec4(ImGuiCol_WindowBg);
+        ImGui::ImageWithBg(ImTextureRef(texture), viewSize, uv0, uv1, bg_col, inspector->TintColor);
 
         /* Matrices for going back and forth between texel coordinates in the 
          * texture and screen coordinates based on where texture is drawn. 
@@ -322,15 +324,19 @@ bool BeginInspectorPanel(const char *name, ImTextureID texture, ImVec2 textureSi
 
 void EndInspectorPanel()
 {
-    const ImU32 innerBorderColour = 0xFFFFFF00;
-    const ImU32 outerBorderColour = 0xFFFF00FF;
     Inspector *inspector = GContext->CurrentInspector;
 
-    // Draw out border around whole inspector panel
+    // Use theme-aware border colors instead of hardcoded cyan/magenta
+    ImVec4 borderColorVec = ImGui::GetStyleColorVec4(ImGuiCol_Border);
+    ImU32 borderColour = ImGui::ColorConvertFloat4ToU32(borderColorVec);
+    
+    // Draw outer border around whole inspector panel
     ImGui::GetWindowDrawList()->AddRect(inspector->PanelTopLeftPixel, inspector->PanelTopLeftPixel + inspector->PanelSize,
-                                        outerBorderColour);
+                                        borderColour);
 
-    // Draw inner border around texture.  If zoomed in this will completely cover the outer border
+    // Draw inner border around texture (slightly more visible)
+    borderColorVec.w *= 1.5f; // Slightly more opaque for inner border
+    ImU32 innerBorderColour = ImGui::ColorConvertFloat4ToU32(borderColorVec);
     ImGui::GetWindowDrawList()->AddRect(inspector->ViewTopLeftPixel - ImVec2(1, 1),
                                         inspector->ViewTopLeftPixel + inspector->ViewSize + ImVec2(1, 1), innerBorderColour);
 
@@ -374,6 +380,12 @@ void CurrentInspector_SetCustomDrawCallback(CustomDrawCallback callback, void* u
     Inspector *inspector = GContext->CurrentInspector;
     inspector->CustomDrawCallback = callback;
     inspector->CustomDrawUserData = userData;
+}
+
+void CurrentInspector_SetTintColor(const ImVec4& tintColor)
+{
+    Inspector *inspector = GContext->CurrentInspector;
+    inspector->TintColor = tintColor;
 }
 
 void SetZoomRate(float rate)

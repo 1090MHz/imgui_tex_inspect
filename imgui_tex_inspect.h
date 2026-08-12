@@ -81,6 +81,9 @@ inline void CurrentInspector_ClearFlags(InspectorFlags toClear) {CurrentInspecto
 /* CurrentInspector_SetCustomDrawCallback - Set a callback for custom drawing */
 void CurrentInspector_SetCustomDrawCallback(CustomDrawCallback callback, void* userData = nullptr);
 
+/* CurrentInspector_SetTintColor - Set tint color for texture rendering */
+void CurrentInspector_SetTintColor(const ImVec4& tintColor);
+
 /* CurrentInspector_GetID
  * Get the ID of the current inspector.  Currently only used for calling
  * ReleaseInspectorData. 

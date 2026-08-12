@@ -94,6 +94,9 @@ struct Inspector
     // Custom drawing callback
     CustomDrawCallback CustomDrawCallback = nullptr;
     void* CustomDrawUserData = nullptr;
+    
+    // Tint color for texture rendering
+    ImVec4 TintColor = ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
 
     // Scaling limits
     ImVec2 ScaleMin = {0.02f, 0.02f};
