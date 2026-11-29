@@ -92,7 +92,7 @@ struct Inspector
     InspectorFlags Flags = 0;
     
     // Custom drawing callback
-    CustomDrawCallback CustomDrawCallback = nullptr;
+    ImGuiTexInspect::CustomDrawCallback CustomDrawCallback = nullptr;
     void* CustomDrawUserData = nullptr;
     
     // Tint color for texture rendering
